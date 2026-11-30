@@ -6,17 +6,16 @@ Vercel-ready **read-only operator pilot**, not a production Copilot/Claude deplo
 - Static status page and authenticated `/api/mcp` endpoint.
 - One tool: `get_ticket_context` (ticket plus chronological ticket/time-entry notes).
 - North America hosted PSA endpoint; credentials supplied only through environment variables.
-- Required PSA company-ID allowlist. Defaults fail closed.
+- Accepts any positive ticket ID across companies the configured PSA account can access.
 - Maximum 300 notes per call; `truncated` explicitly reports potentially incomplete history.
 - No dependencies, AI API usage, ticket writes, emails, or saved ticket history.
 
 ## Deploy to Vercel
 1. Import this repository as a new project. Choose **Other** framework, Node 24, no build command, and `public` output directory.
 2. Add the environment variables described in `.env.example` in project settings. Use Vercel's sensitive-value controls where available. Never commit actual credentials.
-3. Set `CW_ALLOWED_COMPANY_IDS` to the numeric PSA **client company record IDs** authorized for this pilot. This differs from the login Company ID `fds`.
-4. Generate a unique random `MCP_PILOT_TOKEN` (32+ characters); do not use a PSA key as the token.
-5. Deploy. Missing configuration intentionally blocks API access.
-6. Keep previews free of production PSA credentials. Do not use real client records until hosting and data handling are approved.
+3. Generate a unique random `MCP_PILOT_TOKEN` (32+ characters); do not use a PSA key as the token.
+4. Deploy. Missing configuration intentionally blocks API access.
+5. Keep previews free of production PSA credentials. Do not use real client records until hosting and data handling are approved.
 
 The web page is not a login screen or ticket dashboard. Vercel deployment protection is additional to the API authentication and can block external MCP clients; do not disable it indiscriminately.
 
@@ -38,7 +37,7 @@ Use an authorized test ticket. No real ticket contents or credentials are includ
 
 ## Before company rollout
 - Replace temporary bearer auth with an MCP-compatible OAuth flow and Entra technician identity; validate issuer, audience, expiry and per-user company/board permissions on every call.
-- This initial fixed company allowlist is **not** per-user authorization. Anyone holding the pilot token can read all allowed tickets and their internal notes. Operator pilot only.
+- Anyone holding the pilot token can read any ticket and its internal notes that the configured PSA account can access. Operator pilot only.
 - Test client protocol compatibility. This minimal stateless JSON transport advertises MCP 2025-03-26; it is not a claim of complete modern MCP/OAuth compliance.
 - Add durable audit storage, rate limiting and monitoring without logging note text or secrets.
 - Add bounded pagination continuation, historical search and permission-filtered indexing.

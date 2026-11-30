@@ -1,13 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {allowedCompanies,requireTicketId,unwrapList} from '../lib/psa.js';
+import {requireTicketId,unwrapList} from '../lib/psa.js';
 import handler from '../api/mcp.js';
 
-test('scope fails closed and validates IDs',()=>{
-  assert.throws(()=>allowedCompanies({}));
-  assert.throws(()=>allowedCompanies({CW_ALLOWED_COMPANY_IDS:'1 or 1=1'}));
-  assert.deepEqual([...allowedCompanies({CW_ALLOWED_COMPANY_IDS:'12, 34'})],[12,34]);
-});
 test('normalizes both observed notes formats',()=>{
   assert.deepEqual(unwrapList([{id:1}]),[{id:1}]);
   assert.deepEqual(unwrapList({value:[{id:1}]}),[{id:1}]);
