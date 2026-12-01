@@ -47,3 +47,17 @@ Use an authorized test ticket. No real ticket contents or credentials are includ
 
 ## Live verification already performed manually
 Operator's local PowerShell authenticated to hosted PSA and retrieved ticket details and five combined notes. This deployed code has not yet been tested with real credentials.
+
+## Reporting pilot
+
+The existing ticket context tool is joined by three read-only tools:
+
+| Tool | Inputs and output |
+| --- | --- |
+| `search_tickets` | UTC start and exclusive end dates, optional company/board/status IDs. Lists tickets by ID with explicit page continuation. |
+| `list_ticket_time_entries` | Ticket ID and optional page. Returns structured entries and page-level actual hours by billing option. |
+| `get_opportunity_forecast` | Opportunity ID and optional page. Returns the opportunity and forecast records. Supply expected company/contact/site IDs and a catalog item ID with quantity for an evidence-based comparison. |
+
+Follow `nextPage` until null and deduplicate by source ID when compiling a report. Records can change between pages. A partial forecast cannot establish a product match, and page hour totals do not establish invoice or agreement reconciliation. Expected storefront values must be supplied independently from the storefront order. The server does not ingest Adaptive Catalog orders.
+
+For the Kyle demo, inspect Opportunity 2104 against storefront order 1342907558. Expected quantity is 5. Confirm the ConnectWise catalog item ID for SF-TN880-BPROG-2284 before using it as an expected value. The opportunity and forecast endpoints and API member permissions require live tenant verification before rollout. Use an approved test deployment and its own token for the expanded data surface.
