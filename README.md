@@ -61,3 +61,21 @@ The existing ticket context tool is joined by three read-only tools:
 Follow `nextPage` until null and deduplicate by source ID when compiling a report. Records can change between pages. A partial forecast cannot establish a product match, and page hour totals do not establish invoice or agreement reconciliation. Expected storefront values must be supplied independently from the storefront order. The server does not ingest Adaptive Catalog orders.
 
 For the Kyle demo, inspect Opportunity 2104 against storefront order 1342907558. Expected quantity is 5. Confirm the ConnectWise catalog item ID for SF-TN880-BPROG-2284 before using it as an expected value. The opportunity and forecast endpoints and API member permissions require live tenant verification before rollout. Use an approved test deployment and its own token for the expanded data surface.
+
+### Assigned tickets and the FDS member directory
+
+`list_members` returns a page of active PSA members with the numeric ID,
+member identifier, name fields, and office email. Follow `nextPage` to completion.
+
+`list_my_tickets` resolves the signed-in caller's email against the PSA office
+email and searches ticket resources for that member. It accepts an optional
+company and status scope (`all`, `open`, or `closed`). The customer shorthand
+Remnant resolves to Remnant Management, Inc. Follow `nextPage` even when a
+page returns no exact resource matches.
+
+In Copilot Studio, bind the caller email from the authenticated user's email
+system variable in the topic or action that calls the tool. Treat this as a
+personalization input on the shared connection. If the member is missing or
+ambiguous, surface that result. Never substitute a guessed email or rerun the
+request without the selected filters. Verify the published agent with two
+different users against their ConnectWise assignment lists.
