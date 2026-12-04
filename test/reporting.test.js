@@ -39,3 +39,30 @@ test('authenticated reporting tools return source evidence and compare forecast 
   assert.deepEqual(forecast.checks.product.forecastIds, [25]);
   assert.equal(value(await call('get_opportunity_forecast', { ...args, page: 2 })).checks.product.status, 'inconclusive');
 });
+
+test('resolves the caller and Remnant, then checks exact resource assignment', async t => {
+  const { reports } = await import('../lib/reporting.js');
+  for (const key of ['CW_COMPANY_ID', 'CW_CLIENT_ID', 'CW_PUBLIC_KEY', 'CW_PRIVATE_KEY']) process.env[key] = 'test';
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async input => {
+    const url = new URL(input);
+    requests.push(url);
+    if (url.pathname.endsWith('/system/members')) return Response.json([
+      { id: 5, identifier: 'Jay', officeEmail: 'jay@example.com' },
+    ]);
+    if (url.pathname.endsWith('/company/companies')) return Response.json([{ id: 9, name: 'Remnant Management, Inc.' }]);
+    return Response.json(Array.from({ length: 100 }, (_, index) => ({
+      id: index + 1, resources: index === 0 ? 'Other, Jay' : 'Jay2', company: { id: 9 }, closedFlag: false,
+    })));
+  });
+  const lookup = reports.get('list_my_tickets').run;
+  const result = await lookup({ callerEmail: 'JAY@example.com', company: 'Remnant', scope: 'open' });
+  assert.equal(result.member.id, 5);
+  assert.equal(result.company.id, 9);
+  assert.deepEqual(result.records.map(ticket => ticket.id), [1]);
+  assert.equal(result.nextPage, 2);
+  assert.match(requests[1].searchParams.get('conditions'), /Remnant Management, Inc\./);
+  assert.equal(requests[2].searchParams.get('conditions'), 'resources contains "Jay" AND company/id=9 AND closedFlag=false');
+  assert.equal((await lookup({ callerEmail: 'kyle@example.com' })).status, 'member_not_found');
+  assert.equal(requests.length, 4);
+});
