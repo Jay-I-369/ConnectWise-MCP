@@ -38,7 +38,7 @@ export default async function handler(req,res) {
           const result = await report.run(p.arguments);
           return reply({content:[{type:'text',text:JSON.stringify(result)}]});
         } catch (e) {
-          const safe = /^(PSA request failed \(HTTP \d+\)|PSA credentials are not configured|Unexpected PSA list response|Invalid UTC date|Start date must precede end date|Expected catalog item and quantity must be supplied together)$/.test(e.message);
+          const safe = /^(PSA (?:request|member lookup|company lookup|ticket search) failed \(HTTP \d+\)|PSA credentials are not configured|Unexpected PSA list response|Invalid UTC date|Start date must precede end date|Expected catalog item and quantity must be supplied together)$/.test(e.message);
           return reply({isError:true,content:[{type:'text',text:safe ? e.message : 'Report retrieval failed.'}]});
         }
       }
